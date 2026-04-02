@@ -1,0 +1,28 @@
+
+spring:
+  application:
+    name: food-service
+  profiles:
+    active: prod
+  config:
+    import: "configserver:http://localhost:9098/"
+
+
+  RabbitMQ:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  info:
+    env:
+      enabled: true
+
+
+
+

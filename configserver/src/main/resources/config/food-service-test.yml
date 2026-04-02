@@ -1,0 +1,9 @@
+server:
+  port: 9096
+
+
+  info:
+    app:
+      name: "Food serbice dev"
+      description: "under test"
+      version: "1.0.0"

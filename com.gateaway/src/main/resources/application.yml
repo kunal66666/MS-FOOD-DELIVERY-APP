@@ -1,0 +1,177 @@
+#      routes:
+#        - id: food-service
+#          uri: lb://FOOD-SERVICE
+#          predicates:
+#            - Path=/food/**
+#          filters:
+#            - StripPrefix=1
+#      - name: CircuitBreaker
+#          args:
+#            name: foodCircuitBreaker
+#            fallbackUri: forward:/fallback/food
+#
+#        - id: restaurent-service
+#          uri: lb://RESTAURENT-SERVICE
+#          predicates:
+#            - Path=/restaurent/**
+#          filters:
+#            - StripPrefix=1
+#            - name:RequestRateLimiter
+#    args:
+#      key-resolver:{userkeyresolvbetr
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+          lower-case-service-id: false
+
+  security:
+    oauth2:
+      resource server:
+        jwt:
+          jwk-set-uri: http://localhost:8080/realms/master/protocol/openid-connect/certs
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+
+
+
+server:
+  port: 9095
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: "API Gateway"
+    description: "This is API Gateway for common point"
+    version: "1.0.0"
+
+
+resilience4j:
+  circuit breaker:
+    instances:
+      restaurantCircuitBreaker:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty.http.client: DEBUG
+
+
+
+
+#  What is a Route in API Gateway?
+#
+#? A Route is a rule that tells the gateway:
+#
+#  If request matches this condition ? send it to this service.
+#  A Route = Predicate + Filters + Destination (URI)
+#
+#  ? 1?? What is a Predicate?
+#
+#  ? Predicate = Condition to match a request
+#
+#It decides:
+#
+#  ?Should this request go to this route or not??
+#
+#  If condition matches ? route is selected
+#  If not ? ignored
+#
+#predicates:
+#  - Path=/food/**
+
+#  So Predicate = ?IF condition?
+#
+#  if (request.path.startsWith("/food/")) {
+#  route to FOOD-SERVICE
+#}
+
+#
+#  ? 2?? What is a Filter?
+#
+#  ? Filter = Something that modifies request or response
+#
+##  It runs after predicate matches.
+#  It runs after predicate matches.
+#
+#Filters can:
+#
+#  Modify path
+#
+#  Add headers
+#
+#  Remove headers
+#
+#  Authenticate
+#
+#  Log
+#
+#  Strip prefix
+#
+#  Rate limit
+#
+#  Rewrite URL
+#filters:
+#  - StripPrefix=1
+#Matches Path=/food/**
+#2?? Removes /food
+#3?? Sends to backend:
+#http://localhost:9092/api/v1/items
+#Backend mapping:
+#@RequestMapping("/api/v1/items")
+#? Works perfectly.
+#  ? What Happens If You Remove StripPrefix?
+#Now same request:
+#  Gateway will forward EXACT SAME path:
+#    http://localhost:9092/food/api/v1/items it will fail
+
+#  This modifies the request before sending to backend.
+
+
+#u can absolutely use RewritePath filter instead of StripPrefix.
+#Rewrite lets you modify path using regex.
+
+#filters:
+##  - RewritePath=/food/(?<segment>.*), /${segment}
+#  Because Rewrite can do more.
+#
+#Example:
+#
+#  Change path completely
+#  - RewritePath=/food/(?<segment>.*), /api/v2/${segment}
+
+

@@ -1,0 +1,8 @@
+server:
+  port: 9089
+
+info:
+  app:
+    name: "Food service prod"
+    description: "under  change prod"
+    version: "1.0.0"
